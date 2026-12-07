@@ -2,6 +2,13 @@
 
 public class Bagaj
 {
+    public static int sayac = 0;
+    public Bagaj()
+    {
+        sayac++;
+        BagajTakipNumarasi="TJK-"+sayac.ToString();
+    }
+
     private decimal bagajAgirligi;
     public readonly string? BagajTakipNumarasi;
     public string? YolcuAdSoyad { get; set; }
