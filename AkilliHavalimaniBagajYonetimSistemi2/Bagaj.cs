@@ -33,14 +33,17 @@ public abstract class Bagaj
     public abstract decimal UcretHesapla();
     public abstract bool GuvenlikKontrolu();
 
-    public bool DurumGuncelle()
+    public bool DurumGuncelle(BagajDurumu yeniDurum)
     {
-        return false;
+        this.Durum = yeniDurum;
+        return true;
     }
 
-    public bool KonumGuncelle()
+    public bool KonumGuncelle(string yeniKonum)
     {
-        return false;
+        if(string.IsNullOrWhiteSpace(yeniKonum)) return false;
+        this.Konum = yeniKonum;
+        return true;
     }
     public void BagajBilgisiListele()
     {

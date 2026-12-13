@@ -14,7 +14,9 @@ Stack<Bagaj> yuklenenBagajlar = new Stack<Bagaj>();
 string secim, bagajsecim;
 
 Yolcu yolcu1 = new Yolcu("12345", "Arzu", "123", "A01");
+Yolcu yolcu2 = new Yolcu("6789", "Serhat", "678", "A02");
 yolcular.Add(yolcu1);
+yolcular.Add(yolcu2);
 
 Ucus ucus1 = new Ucus("A01", "İstanbul", "İzmir", 250)
 {
@@ -32,19 +34,25 @@ if (!string.IsNullOrEmpty(ucus1.UcusNumarasi))
 if (!string.IsNullOrEmpty(ucus2.UcusNumarasi))
     ucusBul.Add(ucus2.UcusNumarasi, ucus2);
 
-Bagaj bagaj1 = new StandartBagaj() { YolcuNumarasi = "12345", YolcuAdSoyad = "Arzu", UcusNumarasi = "A01", BagajAgirligi = 10, Durum = BagajDurumu.KontroldenGecti };
+Bagaj bagaj1 = new StandartBagaj() { YolcuNumarasi = "12345", YolcuAdSoyad = "Arzu", UcusNumarasi = "A01", BagajAgirligi = 10, Durum = BagajDurumu.KontrolBekliyor };
 Bagaj bagaj2 = new StandartBagaj() { YolcuNumarasi = "12345", YolcuAdSoyad = "Arzu", UcusNumarasi = "A01", BagajAgirligi = 22, Durum = BagajDurumu.KontroldenGecti };
-Bagaj bagaj3 = new OzelBagaj() { YolcuNumarasi = "12345", YolcuAdSoyad = "Arzu", UcusNumarasi = "A01", BagajAgirligi = 12, Durum = BagajDurumu.KontroldenGecti };
+Bagaj bagaj3 = new OzelBagaj() { YolcuNumarasi = "12345", YolcuAdSoyad = "Arzu", UcusNumarasi = "A01", BagajAgirligi = 12, Durum = BagajDurumu.Kayip };
+Bagaj bagaj4 = new OzelBagaj() { YolcuNumarasi = "6789", YolcuAdSoyad = "Serhat", UcusNumarasi = "A02", BagajAgirligi = 2, Durum = BagajDurumu.KontrolBekliyor };
+Bagaj bagaj5 = new KabinBagaj() { YolcuNumarasi = "6789", YolcuAdSoyad = "Serhat", UcusNumarasi = "A02", BagajAgirligi = 12, Durum = BagajDurumu.UcagaYuklendi };
 
 BagajEkle(bagaj1);
 BagajEkle(bagaj2);
 BagajEkle(bagaj3);
+BagajEkle(bagaj4);
+BagajEkle(bagaj5);
 ucus1.YuklenenBagajlar?.Add(bagaj1);
 ucus1.YuklenenBagajlar?.Add(bagaj2);
-ucus2.YuklenenBagajlar?.Add(bagaj3);
+ucus1.YuklenenBagajlar?.Add(bagaj3);
+ucus2.YuklenenBagajlar?.Add(bagaj4);
+ucus2.YuklenenBagajlar?.Add(bagaj5);
 guvenlikKuyrugu.Enqueue(bagaj1);
-guvenlikKuyrugu.Enqueue(bagaj2);
-guvenlikKuyrugu.Enqueue(bagaj3);
+guvenlikKuyrugu.Enqueue(bagaj4);
+
 
 
 Console.WriteLine(new string('=', 45));
@@ -134,7 +142,7 @@ do
                             if (BagajEkle(bagaj))
                             {
                                 Console.WriteLine("Bagaj başarılı bir şekilde eklendi");
-                                Console.WriteLine($"Bagaj ücreti: {sonuc}");
+                                Console.WriteLine($"Bagaj ücreti: {sonuc:N2} TL");
                             }
                             else
                                 Console.WriteLine("Bagaj eklenemedi");
@@ -237,7 +245,7 @@ do
                         if (BagajEkle(bagaj))
                         {
                             Console.WriteLine("Bagaj başarılı bir şekilde eklendi");
-                            Console.WriteLine($"Bagaj ücreti: {sonuc}");
+                            Console.WriteLine($"Bagaj ücreti: {sonuc:N2}TL");
                         }
                         else
                             Console.WriteLine("Bagaj eklenemedi");
@@ -266,13 +274,13 @@ do
                 guvenlikKuyrugu.Dequeue();
                 if (siradakiBagaj.GuvenlikKontrolu())
                 {
-                    siradakiBagaj.Durum = BagajDurumu.KontroldenGecti;
+                    siradakiBagaj.DurumGuncelle(BagajDurumu.KontroldenGecti);
                     Console.WriteLine($"{siradakiBagaj.BagajTakipNumarasi} güvenlik kontrolünden geçti.");
                     break;
                 }
                 else
                 {
-                    siradakiBagaj.Durum = BagajDurumu.KontroldenGecemedi;
+                    siradakiBagaj.DurumGuncelle(BagajDurumu.KontroldenGecemedi);
                     Console.WriteLine($"{siradakiBagaj.BagajTakipNumarasi} güvenlik kontrolünden geçemedi");
                 }
             }
@@ -301,7 +309,7 @@ do
                         break;
                     }
 
-                    yuklenecekBagaj.Durum = BagajDurumu.UcagaYuklendi;
+                    yuklenecekBagaj.DurumGuncelle(BagajDurumu.UcagaYuklendi);
                     yuklenenBagajlar.Push(yuklenecekBagaj);
                     if (ucusBul.TryGetValue(yuklenecekBagaj.UcusNumarasi!, out Ucus? ucus))
                     {
@@ -327,8 +335,8 @@ do
                 if (ucusBul.TryGetValue(sonBagaj.UcusNumarasi, out Ucus? ucus))
                 {
                     ucus.YuklenenBagajlar?.Remove(sonBagaj);
-                    sonBagaj.Durum = BagajDurumu.KontroldenGecti;
-                    sonBagaj.Konum = ""; //GÜNCELLE
+                    sonBagaj.DurumGuncelle(BagajDurumu.KontroldenGecti);
+                    sonBagaj.KonumGuncelle("Kontrol alanında"); 
                     ucus.MevcutBagajAgirligi = Math.Max(0m, ucus.MevcutBagajAgirligi - sonBagaj.BagajAgirligi);
                 }
 
@@ -390,8 +398,8 @@ do
                 bagaj.UcusNumarasi = yeniUcus.UcusNumarasi;
                 yeniUcus.MevcutBagajAgirligi = Math.Max(0m, yeniUcus.MevcutBagajAgirligi + bagaj.BagajAgirligi);
                 yeniUcus.YuklenenBagajlar?.Add(bagaj);
-                bagaj.Konum = "Transfer alanında";
-                bagaj.Durum = BagajDurumu.Transferde;
+                bagaj.KonumGuncelle("Transfer alanında");
+                bagaj.DurumGuncelle(BagajDurumu.Transferde);
                 Console.WriteLine("Bagaj transferi tamamlandı");
             }
             break;
@@ -510,7 +518,6 @@ bool YolcuEkle(Yolcu yolcu)
     //Console.WriteLine("Yolcu başarıyla eklendi");
     return true;
 }
-
 bool YolcuKontrol(string yolcuNo)
 {
     if (string.IsNullOrWhiteSpace(yolcuNo))
@@ -523,7 +530,6 @@ bool YolcuKontrol(string yolcuNo)
     }
     return false;
 }
-
 bool BagajEkle(Bagaj bagaj)
 {
     if (bagaj == null || string.IsNullOrWhiteSpace(bagaj.YolcuNumarasi))
@@ -543,7 +549,7 @@ bool BagajEkle(Bagaj bagaj)
     }
     if (bagaj.BagajAgirligi <= 0)
     {
-        Console.WriteLine("Geçerli bir bagaj ağırlığ giriniz!");
+        Console.WriteLine("Geçerli bir bagaj ağırlığı giriniz!");
         return false;
     }
     if (ucus.MaxBagajKapasitesi <= ucus.MevcutBagajAgirligi + bagaj.BagajAgirligi)
@@ -554,6 +560,7 @@ bool BagajEkle(Bagaj bagaj)
     bagajBul.TryAdd(bagaj.BagajTakipNumarasi, bagaj);
     bagajlar.Add(bagaj);
     guvenlikKuyrugu.Enqueue(bagaj);
+    yuklenenBagajlar.Push(bagaj);
 
     foreach (var item in yolcular)
     {
@@ -566,7 +573,6 @@ bool BagajEkle(Bagaj bagaj)
     ucus.MevcutBagajAgirligi += bagaj.BagajAgirligi;
     return true;
 }
-
 bool UcusEkle(Ucus ucus)
 {
     if (ucus == null || string.IsNullOrWhiteSpace(ucus.UcusNumarasi))
@@ -589,7 +595,6 @@ bool UcusEkle(Ucus ucus)
     ucuslar.Add(ucus);
     return true;
 }
-
 void BagajTeslimEt(string bagajNo)
 {
     if (string.IsNullOrWhiteSpace(bagajNo))
@@ -624,11 +629,10 @@ void BagajTeslimEt(string bagajNo)
     }
     ucus.YuklenenBagajlar?.Remove(bagaj);
     ucus.MevcutBagajAgirligi = Math.Max(0m, ucus.MevcutBagajAgirligi - bagaj.BagajAgirligi);
-    bagaj.Konum = "Teslim alanında";
-    bagaj.Durum = BagajDurumu.TeslimEdildi;
+    bagaj.KonumGuncelle("Teslim alanında");
+    bagaj.DurumGuncelle(BagajDurumu.TeslimEdildi);
     Console.WriteLine($"{bagaj.BagajTakipNumarasi} numaralı bagaj başarıyla teslim edildi.");
 }
-
 void BagajKayipMi(string bagajNo)
 {
     if (string.IsNullOrWhiteSpace(bagajNo))
@@ -661,11 +665,10 @@ void BagajKayipMi(string bagajNo)
         ucus.YuklenenBagajlar?.Remove(bagaj);
         ucus.MevcutBagajAgirligi = Math.Max(0m, ucus.MevcutBagajAgirligi - bagaj.BagajAgirligi);
     }
-    bagaj.Konum = "Kayıp bürosunda";
-    bagaj.Durum = BagajDurumu.Kayip;
+    bagaj.KonumGuncelle("Kayıp bürosunda");
+    bagaj.DurumGuncelle(BagajDurumu.Kayip);
     Console.WriteLine($"{bagajNo} numaralı bagaj kayıp");
 }
-
 void KayipBagajListele()
 {
     foreach (var item in bagajBul.Values)
@@ -759,6 +762,7 @@ Yolcu EnFazlaBagajiOlanYolcu()
 string Rapor()
 {
     StringBuilder sb = new StringBuilder();
+    sb.AppendLine("\n=====Havalimanı Raporu=====\n");
     sb.AppendLine($"Toplam kayıtlı yolcu sayısı: {yolcular.Count}");
     sb.AppendLine($"Toplam kayıtlı bagaj sayısı: {bagajlar.Count}");
     sb.AppendLine($"Toplam bagaj ağırlığı: {ToplamBagajAgirligi():F2}");
