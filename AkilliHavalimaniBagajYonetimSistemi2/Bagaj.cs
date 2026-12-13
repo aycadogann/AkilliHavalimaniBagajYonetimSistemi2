@@ -1,30 +1,54 @@
 ﻿namespace AkilliHavalimaniBagajYonetimSistemi2;
 
-public class Bagaj
+public abstract class Bagaj
 {
-    public static int sayac = 0;
+    private static int sayac = 0;
     public Bagaj()
     {
         sayac++;
-        BagajTakipNumarasi="TJK-"+sayac.ToString();
+        BagajTakipNumarasi = "BGJ-" + sayac.ToString();
     }
 
     private decimal bagajAgirligi;
-    public readonly string? BagajTakipNumarasi;
+    public readonly string BagajTakipNumarasi;
+    public string? YolcuNumarasi { get; set; }
     public string? YolcuAdSoyad { get; set; }
     public string? UcusNumarasi { get; set; }
     public string? VarisNoktasi { get; set; }
-    public bool BagajDurumu { get; set; }
+    public BagajDurumu Durum { get; set; }
     public string? Konum { get; set; }
-    public decimal BagajAgirligi 
+    public decimal BagajAgirligi
     {
-        get => bagajAgirligi; 
+        get => bagajAgirligi;
         set
         {
-            if(value<=0)
+            //Burayı sor
+            if (value <= 0)
                 throw new ArgumentOutOfRangeException("Ağırlık 0 veya negatif olamaz!");
             else
                 bagajAgirligi = value;
         }
     }
+
+    public abstract decimal UcretHesapla();
+    public abstract bool GuvenlikKontrolu();
+
+    public bool DurumGuncelle()
+    {
+        return false;
+    }
+
+    public bool KonumGuncelle()
+    {
+        return false;
+    }
+    public void BagajBilgisiListele()
+    {
+        Console.WriteLine("---Bagaj Bilgisi---");
+        Console.WriteLine($"\nBagaj Takip Numarası:{this.BagajTakipNumarasi}" +
+            $"\nYolcu Numarası: {this.YolcuNumarasi}\nYolcu Adı Soyadı: {this.YolcuAdSoyad}" +
+            $"\nUçuş Numarası: {this.UcusNumarasi}\nBagaj Ağırlığı: {this.BagajAgirligi}\n");
+    }
+
 }
+public enum BagajDurumu { Kayitedildi,KontrolBekliyor, KontroldenGecti, KontroldenGecemedi, UcagaYuklendi ,Transferde,TeslimEdildi,Kayip }
